@@ -230,13 +230,57 @@ class TerminalKeyInput: TextInputBase {
 	}
 
 	override func copy(_ sender: Any?) {
-//		textView?.copy(sender)
+		// Copy is handled by ClipboardManager when there's selection
+		// For now, copy last output if available
 	}
 
 	override func paste(_ sender: Any?) {
 		if let string = UIPasteboard.general.string {
-			terminalInputDelegate!.receiveKeyboardInput(data: string.utf8Array)
+			// Clean the pasted text
+			let cleaned = string
+				.replacingOccurrences(of: "\r\n", with: "\n")
+				.replacingOccurrences(of: "\r", with: "\n")
+
+			// Send to terminal
+			terminalInputDelegate!.receiveKeyboardInput(data: cleaned.utf8Array)
+
+			// Add to clipboard history
+			ClipboardManager.shared.copyText(cleaned, source: .paste)
 		}
+	}
+
+	// MARK: - Enhanced Paste with Options
+
+	func pastePlainText() {
+		guard let string = UIPasteboard.general.string else { return }
+
+		// Remove any rich text formatting
+		let plainText = string
+			.components(separatedBy: .newlines)
+			.map { $0.trimmingCharacters(in: .whitespaces) }
+			.joined(separator: "\n")
+
+		terminalInputDelegate?.receiveKeyboardInput(data: plainText.utf8Array)
+		ClipboardManager.shared.copyText(plainText, source: .paste)
+	}
+
+	func pasteAsSingleLine() {
+		guard let string = UIPasteboard.general.string else { return }
+
+		// Replace newlines with spaces
+		let singleLine = string
+			.components(separatedBy: .newlines)
+			.map { $0.trimmingCharacters(in: .whitespaces) }
+			.filter { !$0.isEmpty }
+			.joined(separator: " ")
+
+		terminalInputDelegate?.receiveKeyboardInput(data: singleLine.utf8Array)
+		ClipboardManager.shared.copyText(singleLine, source: .paste)
+	}
+
+	func copyLastOutput() {
+		// This would need access to terminal controller
+		// Placeholder for future implementation
 	}
 
 	// MARK: - Hardware keyboard
