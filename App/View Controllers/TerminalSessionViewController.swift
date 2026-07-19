@@ -155,6 +155,9 @@ class TerminalSessionViewController: BaseTerminalSplitViewControllerChild {
 	override func viewDidDisappear(_ animated: Bool) {
 		super.viewDidDisappear(animated)
 
+		// Auto-save session when tab disappears
+		autoSaveSession()
+
 		hasAppeared = false
 	}
 
@@ -241,11 +244,24 @@ class TerminalSessionViewController: BaseTerminalSplitViewControllerChild {
 		}
 	}
 
+	// MARK: - Session Persistence
+
+	private func autoSaveSession() {
+		guard hasStarted else { return }
+		let session = SessionManager.shared.createAutoSaveSession(
+			terminalController: terminalController,
+			name: title
+		)
+		SessionManager.shared.saveSession(session)
+		NotificationCenter.default.post(name: .sessionDidSave, object: session)
+	}
+
 	// MARK: - Lifecycle
 
 	@objc private func sceneDidEnterBackground(_ notification: Notification) {
 		if notification.object as? UIWindowScene == view.window?.windowScene {
 			terminalController.windowDidEnterBackground()
+			autoSaveSession()
 		}
 	}
 
