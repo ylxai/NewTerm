@@ -1,0 +1,39 @@
+# PR Agent Configuration for NewTerm
+
+[pr_review]
+# Enable/disable PR review
+enabled = true
+
+# Review severity threshold (info, suggestion, warning, critical)
+severity_threshold = "suggestion"
+
+# Number of max comments for review
+max_comments = 10
+
+[pr_describe]
+# Enable/disable PR description generation
+enabled = true
+
+# PR description language
+language = "en"
+
+[pr_improve]
+# Enable/disable code improvement suggestions
+enabled = true
+
+# Number of max suggestions
+max_suggestions = 5
+
+[pr_ask]
+# Enable/disable Q&A about the PR
+enabled = true
+
+[config]
+# Enable/disable analytics
+analytics = false
+
+# Model to use for code review
+model = "gpt-4"
+
+# Temperature for LLM calls (0.0 - 1.0)
+temperature = 0.2
