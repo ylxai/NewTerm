@@ -1,0 +1,28 @@
+name: PR Agent - AI Code Review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  pr_agent:
+    if: |
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/describe') ||
+       contains(github.event.comment.body, '/review') ||
+       contains(github.event.comment.body, '/improve') ||
+       contains(github.event.comment.body, '/ask') ||
+       contains(github.event.comment.body, '/help'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run PR Agent
+        uses: the-pr-agent/pr-agent@main
+        env:
+          OPENAI_KEY: ${{ secrets.PR_AGENT_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
