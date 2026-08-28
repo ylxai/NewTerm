@@ -288,6 +288,35 @@ public class TerminalController {
 		}
 	}
 
+	// MARK: - Terminal Context (for AI integration)
+
+	public func getTerminalContext(maxLines: Int = 50) -> String {
+		guard let terminal = terminal else { return "" }
+
+		let scrollbackRows = terminal.getTopVisibleRow()
+		let totalRows = scrollbackRows + terminal.rows
+		let startRow = max(0, totalRows - maxLines)
+
+		var context = ""
+		for row in startRow..<totalRows {
+			if let line = terminal.getScrollInvariantLine(row: row) {
+				var lineText = ""
+				for col in 0..<terminal.cols {
+					lineText += String(line[col].getCharacter())
+				}
+				let trimmed = lineText.trimmingCharacters(in: .whitespaces)
+				if !trimmed.isEmpty {
+					context += trimmed + "\n"
+				}
+			}
+		}
+		return context
+	}
+
+	public func getCurrentWorkingDirectory() -> String? {
+		return currentWorkingDirectory?.path
+	}
+
 	private func updateScreenSize() {
 		if let screenSize = screenSize,
 			 let terminal = terminal,
