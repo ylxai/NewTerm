@@ -1,5 +1,5 @@
 //
-//  AppFont.swift
+//  AppTheme.swift
 //  NewTerm Common
 //
 //  Created by Adam Demasi on 5/4/21.
@@ -18,6 +18,7 @@ public struct AppTheme: Codable {
 	public let text: String
 	public let boldText: String
 	public let cursor: String
+	public let selection: String?
 
 	public let colorTable: [String]?
 
@@ -29,8 +30,19 @@ public struct AppTheme: Codable {
 		text = "#f2f2f2"
 		boldText = "#ffffff"
 		cursor = "#f2f2f2"
+		selection = nil
 		colorTable = nil
 		isDark = true
+	}
+
+	public init(background: String, text: String, boldText: String, cursor: String, selection: String? = nil, colorTable: [String]? = nil, isDark: Bool) {
+		self.background = background
+		self.text = text
+		self.boldText = boldText
+		self.cursor = cursor
+		self.selection = selection
+		self.colorTable = colorTable
+		self.isDark = isDark
 	}
 
 }
